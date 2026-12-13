@@ -43,6 +43,9 @@ With no key in Vid, the agent's own key is passed on.
 
 - [docs/GUIDE.md](docs/GUIDE.md): the Vid guide (also on
   [zeravatech.ca/docs/vid/guide](https://www.zeravatech.ca/docs/vid/guide/)).
+- [docs/THRESHOLDS.md](docs/THRESHOLDS.md): which numbers Vid publishes and
+  which decision thresholds belong to the application using it. Serbian copy:
+  [docs/sr/THRESHOLDS.md](docs/sr/THRESHOLDS.md). No code or licence is changed.
 - [web/](web/): the same Vid, running in the browser
   ([zeravatech.ca/products/vid](https://www.zeravatech.ca/products/vid/)).
 
