@@ -1,4 +1,4 @@
-# GodVeles (PSE-veles) — plan A (besplatni) i plan B (plaćeni)
+# GodVeles (PSE-veles) — plan A (besplatni), B (plaćeni) i C (APK)
 
 Datum: 15. 12. 2026.
 Izvor: razgovor Andreja i agenta 15. 12. 2026. Sve odluke dole su zaključane.
@@ -15,13 +15,13 @@ Izvor: razgovor Andreja i agenta 15. 12. 2026. Sve odluke dole su zaključane.
 
 1. **Probni `.deb` (put A):** korisnik upisuje *radnju/delatnost + poštanski broj*, radijus **2 km** je dovoljan; izveštaj se računa za **svaki poštanski broj u Kanadi** (podaci cele Kanade već postoje). Nema adrese ni Photona u ovoj iteraciji.
 2. **Mapa u besplatnom:** interaktivna mapa samo **Toronto + okolina**; van tog područja aplikacija kaže **"Map coming soon"**, a izveštaj i dalje radi. SVG `miniMap` u PDF-u ostaje svuda.
-3. **Fokus sada:** samo besplatni deo (put A). Plaćeni (put B) se **upisuje u plan, ne implementira se sada**.
+3. **Fokus sada:** samo besplatni deo (put A). Plaćeni (put B) i APK sa Vidom u sebi (put C) se **upisuju u plan, ne implementiraju se sada**.
 4. **Licenca:** GodVeles free ide pod **GPL-3.0** (kao `zeravatechnologies/vid`); plaćeni deo je **open-core** (kao `zeravatechnologies/perun`). U put A ulaze `LICENSE` i `NOTICE` u `PSE-veles`.
 5. **Veb prijave** (Cloudflare, Resend, Turnstile) postoje, ali se implementiraju kasnije — ne u ovoj iteraciji.
 6. **Dhiraj `.exe` i deployment** — tek posle lične provere probnog `.deb`-a.
 7. **Google recenzije** — ne ulaze u besplatni izveštaj (piše "review analysis not included"); u plaćenom su opcija uz klijentov ključ ili Zerava karticu.
 
-**Portovi:** `8787` = lokalni web server (`app/serve.mjs`) i podrazumevani Vid/Perun; **8788** = GodVeles Vid proxy (besplatno) odnosno Perun proxy (plaćeno); llama-server uzima dinamički slobodan port.
+**Portovi (ispravka 15. 12.):** `8787` = lokalni web server (`app/serve.mjs`) i podrazumevani Vidov proxy; `8788` = **Vidov kontrolni kanal** (Vidov default, hardkodovan na 127.0.0.1); **`8789` = GodVeles↔Vid most** u besplatnom, odnosno GodVeles↔Perun most u plaćenom (ranije pogrešno 8788 — to je Vidov kontrolni port); llama-server uzima dinamički slobodan port.
 
 ---
 
@@ -35,7 +35,7 @@ Izvor: razgovor Andreja i agenta 15. 12. 2026. Sve odluke dole su zaključane.
 | A1 | Mapa za Toronto | Protomaps **PMTiles** iz OSM ekstrakta: bbox Toronta + okoline (~43.5–44.1, −79.9–−78.9), zoom ≤14, bez building footprint-a. Publish kao release asset `maps-toronto` + sha256. CI ga preuzima u `app/dist/desktop/data/maps/` | Fajl se preuzima, sha256 se poklapa, veličina prihvatljiva |
 | A2 | Unos i granica mape | `delatnost + poštanski broj`, radijus 2 km; ceo FSA indeks ostaje aktivan; van torontskog bbox-a mapa piše **"Map coming soon"**, izveštaj se i dalje računa | Upit za `T2P 1J9` daje izveštaj i poruku o mapi |
 | A3 | MapLibre u kod | Zameniti interaktivnu mapu u `core/src/render.ts` / `app/src/main.ts`: PMTiles izvor, markeri konkurenata, atribucije © OpenStreetMap + Protomaps. SVG `miniMap` ostaje **samo u PDF**. Offline PMTiles preko `app://` range handlera u `desktop/src/main.mjs` | Mapa radi bez interneta; PDF i dalje ima SVG |
-| A4 | Vid u free paket | `LICENSE` + `NOTICE` (GPL-3.0) u `PSE-veles`; Vid proxy na **8788** između chata i llama-servera (dinamički port); `src/vid/input_layer` — 42 maske nad promptom i odgovorom; panel: "Vid: pronađeno X skrivenih tekstova, ništa nije promenjeno ni blokirano" | Test: skriveni tekst se prikaže, model i dalje dobija original |
+| A4 | Vid u free paket | `LICENSE` + `NOTICE` (GPL-3.0) u `PSE-veles`; **GodVeles↔Vid most na 8789** između chata i llama-servera (dinamički port) — `8788` je Vidov kontrolni kanal i ne sme se koristiti za most; `src/vid/input_layer` — 42 maske nad promptom i odgovorom; panel: "Vid: pronađeno X skrivenih tekstova, ništa nije promenjeno ni blokirano" | Test: skriveni tekst se prikaže, model i dalje dobija original |
 | A5 | Build `.deb` | CI `desktop` job: oba engine-a + `data-ca` + `maps-toronto` + Vid; engine self-test + novi smoke test (izveštaj, mapa, Vid status) | Zelen CI, `.deb` sadrži sve komponente |
 | A6 | Lična proba | `sudo apt install`, pokrenuti, upisati radnju + poštanski broj, 2 km; uporediti sa web-om i zlatnim izveštajem; snimiti screenshot i log | Andrej potpisuje: "Veles radi kako treba" |
 | A7 | Zatvaranje A | Ne diramo deployment ni Dhiraja dok proba ne prođe | — |
@@ -52,7 +52,7 @@ Izvor: razgovor Andreja i agenta 15. 12. 2026. Sve odluke dole su zaključane.
 |---|---|---|
 | B0 | Proizvod | Zaseban installer **GodVeles + Perun** (`.deb`, `.exe`), direktna isporuka kupcima, **nikad javni download**. Na sajtu samo stranica za zahtev, po uzoru na današnji Perun. |
 | B1 | Licenca | Vid GPL-3.0 ostaje u jezgru; Perun vendored iz `zeravatechnologies/perun` (po uzoru na `scripts/sync-vid.sh`); EULA i ugovor o direktnoj isporuci u paketu. |
-| B2 | Zaštita | **Perun umesto Vida na portu 8788** (Perun sadrži Vidovu jezgru): čita smisao i odlučuje *allow / modify / deny*; hijerarhija operatera po redu prvog prijavljivanja; `holds`, `approve/reject`, `meter`, `screen`; nijedan modelov tekst ne ide operateru bez `present` renderera. |
+| B2 | Zaštita | **Perun umesto Vida na mostu 8789** (Perun sadrži Vidovu jezgru; njegov kontrolni kanal ostaje 8788): čita smisao i odlučuje *allow / modify / deny*; hijerarhija operatera po redu prvog prijavljivanja; `holds`, `approve/reject`, `meter`, `screen`; nijedan modelov tekst ne ide operateru bez `present` renderera. |
 | B3 | Mape | PMTiles za **celu Kanadu** (po provincijama/regionima, offline u paketu). Nigde nema "Map coming soon". |
 | B4 | Izveštaj | Sve A/B/C ocene i PDF iz besplatnog + proza i NAICS prijedlog kroz Perun, teme iz tekstova, **sedmično praćenje** i forme igara (Extended Seldon) iz `PLAN.md` poglavlja 3.7 — to je razlog za plaćeni nivo. |
 | B5 | Dodatne opcije | Google recenzije samo uz klijentov ključ ili Zerava karticu s kvotama (`PLAN.md` 2c/10.3); više izveštaja bez email limita; sopstveni GGUF, preuzeti model ili server u mreži. |
@@ -63,13 +63,32 @@ Izvor: razgovor Andreja i agenta 15. 12. 2026. Sve odluke dole su zaključane.
 
 ---
 
+## PUT C — APK, besplatni, **Vid već u APK-u** (zapisano u plan, ne gradi se sada)
+
+**Cilj:** Android aplikacija koja na telefonu radi isti besplatni izveštaj i **sadrži Vid u sebi** — nije samo "povezana na Vid na računaru". Perun se u besplatnom APK-u ne pojavljuje.
+
+| # | Korak | Šta je u planu |
+|---|---|---|
+| C0 | Ljuska | Kotlin + WebView, API 24+, ARM64; isti UI i `core` iz `app/build.mjs web <data-dir>`, pakovani u `assets/web/`; dozvola samo `INTERNET`. |
+| C1 | Podaci | Torontski podskup iz `data-ca` (`statcan/`, `boundaries/`, `pois/` za GTA) + `toronto.pmtiles`; van Toronta piše "Map coming soon". |
+| C2 | Server deo | Izbaciti `/api/start` (email, Turnstile, Resend) i `/api/site` — na telefonu nema Worker-a. Pregled sajtova se ne računa dok ne postoji javni Worker URL. |
+| C3 | **Vid u APK-u** | Vidov Python (`src/vid/`, GPL-3.0) pakuje se u APK (Chaquopy, po uzoru na `p-apk`); **GodVeles↔Vid most na 8789** između chata i modela; Vidov kontrolni kanal ostaje 8788 (interno, token-zaštićen). `input_layer`: 42 maske; status se prikazuje u panelu. Ništa se ne menja ni ne blokira. |
+| C4 | Model | U prvoj APK verziji model je konfigurisani OpenAI-kompatibilni endpoint (npr. llama-server na računaru); `systemPrompt` i `allowedNumbers` ostaju u WebView-u. Lokalni ARM64 llama.cpp engine (`p-apk/05`) ide tek kasnije. |
+| C5 | Kasnije | ARM64 llama.cpp u APK-u, pa tek onda plaćeni APK (Perun po `p-apk` arhitekturi, direktna isporuka, nikad Play Store). |
+| C6 | Test | `bakery` + `M5V 3L9` + 2 km uporedi sa `golden/1-bakery-M5V.html`; test skrivenog teksta kroz Vid; brojeve proverava telefon. |
+| C7 | Isporuka | Besplatni APK se potpisuje sopstvenim ključem i kači na download stranicu (GPL, javno). |
+
+**Privremena proba:** ako se ipak testira sa Vidom na računaru, `adb reverse tcp:8787 tcp:8787` i `adb reverse tcp:8788 tcp:8788` — to je samo most za test, ne arhitektura iz C3.
+
+---
+
 ## 3. Šta se sada NE radi
 
 - web deployment (Cloudflare/Resend/Turnstile prijave),
 - push na Zeravu,
 - Google recenzije u besplatnom,
 - `.exe` za Dhiraja,
-- bilo koji korak iz puta B.
+- bilo koji korak iz puta B i puta C (APK).
 
 ## 4. Lokacije ovog dokumenta
 
