@@ -2,7 +2,8 @@
 
 Datum: 15. 12. 2026.
 Izvor: razgovor Andreja i agenta 15. 12. 2026. Sve odluke dole su zaključane.
-Izmjena 15. 12. (jedina): probni `.deb` ima mape **i za Toronto i za Calgary**; Calgary mapa se preuzima posebnim asset-om (`maps-calgary`), ne nosi se u instalaciji.
+Izmjena 15. 12. (prva): probni `.deb` ima mape **i za Toronto i za Calgary**; Calgary mapa se preuzima posebnim asset-om (`maps-calgary`), ne nosi se u instalaciji.
+Izmjena 15. 12. (druga): u probni `.deb` uključeni su **SSH resursi — Acer i Dell** (dostupni samo večeras 15. 12.) za izradu mapa i testiranje.
 
 ---
 
@@ -42,6 +43,18 @@ Izmjena 15. 12. (jedina): probni `.deb` ima mape **i za Toronto i za Calgary**; 
 | A7 | Zatvaranje A | Ne diramo deployment ni Dhiraja dok proba ne prođe | — |
 
 **Testovi:** postojećih 70 testova i 5 zlatnih izveštaja ostaju; dodaju se testovi za bbox poruku, PMTiles učitavanje i Vid detekciju.
+
+### SSH resursi za put A (samo večeras, 15. 12. 2026)
+
+Obe mašine su pozvane i javile se (provera 15. 12. u ~20:00). SSH radi iz `~/.ssh/config`, ključ `id_ed25519`.
+
+| Mašina | SSH | Hardver / alati | Uloga u probnom `.deb`-u |
+|---|---|---|---|
+| **Acer** | `ssh acer` → 10.0.0.35 | i3-2330M, 4 niti, 16 GB RAM (~14 slobodno), **314 GB slobodno**, Java 17, Node 22, git/gh/tmux, `~/Desktop/GODVELES-ACER/{data,out}` | **Teški posao:** OSM ekstrakt i izrada `maps-toronto.pmtiles` + `maps-calgary.pmtiles` (Protomaps traži Java). Blagi režim: **2 niti, `nice 19`, pauza na 74 °C** (`guard.sh`), `tmux` za duge poslove. gh je prijavljen → publish asset-a sa sha256. |
+| **Dell** | `ssh dell` → 10.0.0.109 | i5-6600T, 4 niti, 16 GB RAM (~9,6 slobodno), **149 GB slobodno**, Node 22, git/gh/tmux, **nema Javu**, `~/Desktop/GODVELES-DELL` | **Lakši posao:** preuzimanje release asset-a, provera brojeva na lokalnom web-u, priprema i pokretanje `.deb`-a (instalacija uz `ssh -t` traži Andrejevu sudo lozinku). |
+| Surface (lokalno) | — | koordinacija, CI, kod i objava release-a | A0/A3/A4/A5, konačno poređenje |
+
+Ako se Acer ne iskoristi večeras, izrada PMTiles-a ostaje za sledeći SSH prozor — bez njega nema mape ni u Torontu ni u Calgariju. `sudo` na udaljenim mašinama nije automatski; za A6 koristiti `ssh -t` i Andrej unosi lozinku.
 
 ---
 
